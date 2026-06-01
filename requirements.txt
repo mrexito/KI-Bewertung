@@ -1,0 +1,39 @@
+# ============================================================
+# Automatisierte Bewertung von Studienarbeiten durch KI-Agenten
+# Requirements – Kernabhängigkeiten
+# ============================================================
+# HINWEIS: LangFlow wird SEPARAT installiert (siehe unten).
+# Nicht zusammen mit diesen Paketen installieren!
+# ============================================================
+
+# --- LangChain ---
+langchain>=0.3.0,<0.4.0
+langchain-core>=0.3.0,<0.4.0
+langchain-community>=0.3.0,<0.4.0
+langchain-openai>=0.2.0,<0.3.0
+langchain-anthropic>=0.3.0,<0.4.0
+
+# --- Dokumentenverarbeitung ---
+pypdf>=4.0.0,<6.0.0
+pdfplumber>=0.11.0,<1.0.0
+python-docx>=1.1.0,<2.0.0
+
+# --- Utilities ---
+tiktoken>=0.7.0,<1.0.0
+pydantic>=2.0.0,<3.0.0
+python-dotenv>=1.0.0,<2.0.0
+
+# ============================================================
+# LANGFLOW – SEPARAT INSTALLIEREN (nach den Kernpaketen):
+#
+#   pip install langflow
+#
+# Oder in einer eigenen virtuellen Umgebung:
+#
+#   python -m venv .venv-langflow
+#   source .venv-langflow/bin/activate
+#   pip install langflow
+#
+# Die Kommandozeile (main.py) funktioniert OHNE LangFlow.
+# LangFlow wird nur für die visuelle Pipeline benötigt.
+# ============================================================

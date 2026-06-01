@@ -1,0 +1,159 @@
+{
+  "name": "Studienarbeit-Bewertung-Pipeline",
+  "description": "Automatisierte Bewertung von Studienarbeiten durch 7 KI-Agenten (A-G). Importiere diesen Flow in LangFlow um die visuelle Pipeline zu nutzen.",
+  "version": "1.0.0",
+  "author": "Cyril Schlup – BFH EPRP",
+  "nodes": {
+    "input_node": {
+      "type": "FileUpload",
+      "description": "Datei-Upload für die Studienarbeit (PDF/DOCX)",
+      "position": {"x": 100, "y": 400},
+      "config": {
+        "accepted_formats": [".pdf", ".docx"],
+        "max_file_size_mb": 50
+      },
+      "outputs": ["file_path"]
+    },
+    "preprocessing_node": {
+      "type": "PythonFunction",
+      "description": "Textextraktion, Bereinigung und Segmentierung",
+      "position": {"x": 400, "y": 400},
+      "config": {
+        "module": "preprocessing.pipeline",
+        "function": "verarbeite_dokument",
+        "input_param": "dateipfad"
+      },
+      "inputs": ["file_path"],
+      "outputs": ["dokument"]
+    },
+    "agent_a_grammatik": {
+      "type": "LLMChain",
+      "description": "Agent A: Sprache und Grammatik",
+      "position": {"x": 800, "y": 100},
+      "config": {
+        "module": "agents.agent_a_grammatik",
+        "class": "GrammatikAgent",
+        "method": "analysiere",
+        "kriterium": "Kriterium 1: Sprache und Grammatik"
+      },
+      "inputs": ["dokument"],
+      "outputs": ["ergebnis_a"]
+    },
+    "agent_b_stil": {
+      "type": "LLMChain",
+      "description": "Agent B: Stil, Kohärenz und Lesbarkeit",
+      "position": {"x": 800, "y": 250},
+      "config": {
+        "module": "agents.agent_b_stil",
+        "class": "StilAgent",
+        "method": "analysiere",
+        "kriterium": "Kriterium 2: Stil, Kohärenz und Lesbarkeit"
+      },
+      "inputs": ["dokument"],
+      "outputs": ["ergebnis_b"]
+    },
+    "agent_c_struktur": {
+      "type": "LLMChain",
+      "description": "Agent C: Struktur und Aufbau",
+      "position": {"x": 800, "y": 400},
+      "config": {
+        "module": "agents.agent_c_struktur",
+        "class": "StrukturAgent",
+        "method": "analysiere",
+        "kriterium": "Kriterium 3: Struktur und Aufbau"
+      },
+      "inputs": ["dokument"],
+      "outputs": ["ergebnis_c"]
+    },
+    "agent_d_inhalt": {
+      "type": "LLMChain",
+      "description": "Agent D: Inhaltliche Qualität und Argumentation",
+      "position": {"x": 800, "y": 550},
+      "config": {
+        "module": "agents.agent_d_inhalt",
+        "class": "InhaltsAgent",
+        "method": "analysiere",
+        "kriterium": "Kriterium 4: Inhaltliche Qualität und Argumentation"
+      },
+      "inputs": ["dokument"],
+      "outputs": ["ergebnis_d"]
+    },
+    "agent_e_zitation": {
+      "type": "LLMChain",
+      "description": "Agent E: Quellen, Zitation und akademische Integrität",
+      "position": {"x": 800, "y": 700},
+      "config": {
+        "module": "agents.agent_e_zitation",
+        "class": "ZitationsAgent",
+        "method": "analysiere",
+        "kriterium": "Kriterium 5: Quellen, Zitation und akademische Integrität"
+      },
+      "inputs": ["dokument"],
+      "outputs": ["ergebnis_e"]
+    },
+    "agent_f_layout": {
+      "type": "LLMChain",
+      "description": "Agent F: Layout und formelle Aspekte",
+      "position": {"x": 800, "y": 850},
+      "config": {
+        "module": "agents.agent_f_layout",
+        "class": "LayoutAgent",
+        "method": "analysiere",
+        "kriterium": "Kriterium 6: Layout und formelle Aspekte"
+      },
+      "inputs": ["dokument"],
+      "outputs": ["ergebnis_f"]
+    },
+    "agent_g_orchestrator": {
+      "type": "PythonFunction",
+      "description": "Agent G: Orchestrator – Konsolidierung und Feedbackbericht",
+      "position": {"x": 1200, "y": 400},
+      "config": {
+        "module": "orchestrator.orchestrator",
+        "class": "OrchestratorAgent",
+        "method": "bewerte",
+        "gewichtung": {
+          "agent_a_grammatik": 0.15,
+          "agent_b_stil": 0.15,
+          "agent_c_struktur": 0.15,
+          "agent_d_inhalt": 0.25,
+          "agent_e_zitation": 0.15,
+          "agent_f_layout": 0.15
+        }
+      },
+      "inputs": [
+        "ergebnis_a", "ergebnis_b", "ergebnis_c",
+        "ergebnis_d", "ergebnis_e", "ergebnis_f"
+      ],
+      "outputs": ["feedbackbericht"]
+    },
+    "output_node": {
+      "type": "Output",
+      "description": "Strukturierter Feedbackbericht (JSON)",
+      "position": {"x": 1500, "y": 400},
+      "inputs": ["feedbackbericht"]
+    }
+  },
+  "edges": [
+    {"source": "input_node", "target": "preprocessing_node"},
+    {"source": "preprocessing_node", "target": "agent_a_grammatik"},
+    {"source": "preprocessing_node", "target": "agent_b_stil"},
+    {"source": "preprocessing_node", "target": "agent_c_struktur"},
+    {"source": "preprocessing_node", "target": "agent_d_inhalt"},
+    {"source": "preprocessing_node", "target": "agent_e_zitation"},
+    {"source": "preprocessing_node", "target": "agent_f_layout"},
+    {"source": "agent_a_grammatik", "target": "agent_g_orchestrator"},
+    {"source": "agent_b_stil", "target": "agent_g_orchestrator"},
+    {"source": "agent_c_struktur", "target": "agent_g_orchestrator"},
+    {"source": "agent_d_inhalt", "target": "agent_g_orchestrator"},
+    {"source": "agent_e_zitation", "target": "agent_g_orchestrator"},
+    {"source": "agent_f_layout", "target": "agent_g_orchestrator"},
+    {"source": "agent_g_orchestrator", "target": "output_node"}
+  ],
+  "llm_config": {
+    "provider": "openai",
+    "model": "gpt-4o",
+    "temperature": 0.2,
+    "max_tokens": 4096
+  }
+}
